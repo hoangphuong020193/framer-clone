@@ -2,7 +2,7 @@ import fs from 'node:fs/promises'
 import path from 'node:path'
 import { repairHtml } from '../functions/repairHtml.function.js'
 import { STATIC_SERVER_README, STATIC_SERVER_SOURCE } from '../models/staticServerAssets.model.js'
-import type { RepairWorkspaceResult } from '../models/repair.model.js'
+import type { RepairWorkspaceOptions, RepairWorkspaceResult } from '../models/repair.model.js'
 import { buildCapturedPathIndex } from './localFileIndex.service.js'
 
 /**
@@ -15,7 +15,12 @@ import { buildCapturedPathIndex } from './localFileIndex.service.js'
  * state, so it stays decoupled from `ResourceStore`/`crawlSite` and is
  * re-runnable independently.
  */
-export async function repairWorkspace(siteDir: string, siteOrigin: string): Promise<RepairWorkspaceResult> {
+export async function repairWorkspace(
+  siteDir: string,
+  siteOrigin: string,
+  options: RepairWorkspaceOptions = {},
+): Promise<RepairWorkspaceResult> {
+  const { hideFramerBadge } = options
   const capturedPaths = await buildCapturedPathIndex(siteDir)
   const isCaptured = (relativeLocalPath: string): boolean => capturedPaths.has(relativeLocalPath)
 
@@ -26,7 +31,7 @@ export async function repairWorkspace(siteDir: string, siteOrigin: string): Prom
     // Confirmed in Phase 0: Framer's captured markup uses absolute URLs for
     // every resource/link reference, so a page-specific base URL is not
     // needed for relative-URL resolution here — siteOrigin alone suffices.
-    const repaired = repairHtml(original, { baseUrl: siteOrigin, siteOrigin, isCaptured })
+    const repaired = repairHtml(original, { baseUrl: siteOrigin, siteOrigin, isCaptured, hideFramerBadge })
     if (repaired !== original) await fs.writeFile(fullPath, repaired, 'utf-8')
   }
 

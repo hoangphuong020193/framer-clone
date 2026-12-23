@@ -3,6 +3,7 @@ import { formatSseEvent } from '../jobs/functions/sseFormat.function.js'
 import { buildDownloadFilename } from '../packaging/functions/downloadFilename.function.js'
 import { parseCaptureMode } from '../packaging/functions/parseCaptureMode.function.js'
 import { parseCaptureUrl } from '../packaging/functions/parseCaptureUrl.function.js'
+import { parseHideFramerBadge } from '../packaging/functions/parseHideFramerBadge.function.js'
 import { readPreviewFile } from '../packaging/services/previewWorkspace.service.js'
 import { streamWorkspaceZip } from '../packaging/services/zipWorkspace.service.js'
 import type { CaptureRoutesDeps } from './captureRoutes.model.js'
@@ -25,7 +26,11 @@ export function createCaptureRoutes(deps: CaptureRoutesDeps): Router {
       res.status(400).json({ error: 'A valid http(s) url is required' })
       return
     }
-    const snapshot = deps.manager.start({ entryUrl: parsedUrl.toString(), mode: parseCaptureMode(req.body) })
+    const snapshot = deps.manager.start({
+      entryUrl: parsedUrl.toString(),
+      mode: parseCaptureMode(req.body),
+      hideFramerBadge: parseHideFramerBadge(req.body),
+    })
     res.status(202).json(snapshot)
   })
 

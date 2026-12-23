@@ -36,6 +36,7 @@ export async function crawlSite(opts: CrawlSiteOptions): Promise<CrawlReport> {
     wallClockTimeoutMs = DEFAULT_WALL_CLOCK_TIMEOUT_MS,
     onProgress,
     fetchDeps,
+    hideFramerBadge,
   } = opts
 
   const siteOrigin = new URL(entryUrl).origin
@@ -129,7 +130,7 @@ export async function crawlSite(opts: CrawlSiteOptions): Promise<CrawlReport> {
   // crawl. Raw captured files are left as-is (still browsable, just with
   // absolute live-site references) if this throws.
   try {
-    await repairWorkspace(siteDir, siteOrigin)
+    await repairWorkspace(siteDir, siteOrigin, { hideFramerBadge })
   } catch (error: unknown) {
     console.error(`Repair pass failed for ${siteDir}, serving raw captured files instead:`, error)
   }

@@ -4,6 +4,12 @@ export interface RepairHtmlOptions {
   baseUrl: string
   siteOrigin: string
   isCaptured: IsCapturedFn
+  /** Opt-in: inject a rule hiding Framer's "Made in Framer" badge. Defaults to off. */
+  hideFramerBadge?: boolean
+}
+
+export interface RepairWorkspaceOptions {
+  hideFramerBadge?: boolean
 }
 
 export interface RepairWorkspaceResult {

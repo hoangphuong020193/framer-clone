@@ -22,7 +22,7 @@ export interface UseCaptureJob {
   snapshot: CaptureSnapshot | null
   error: string | null
   isBusy: boolean
-  start: (url: string, mode: CaptureMode) => Promise<void>
+  start: (url: string, mode: CaptureMode, hideFramerBadge: boolean) => Promise<void>
   reset: () => void
 }
 
@@ -85,11 +85,11 @@ export function useCaptureJob(): UseCaptureJob {
   )
 
   const start = useCallback(
-    async (url: string, mode: CaptureMode): Promise<void> => {
+    async (url: string, mode: CaptureMode, hideFramerBadge: boolean): Promise<void> => {
       closeSource()
       setState({ phase: 'starting', snapshot: null, error: null })
       try {
-        const snapshot = await startCapture({ url, mode })
+        const snapshot = await startCapture({ url, mode, hideFramerBadge })
         setState({ phase: 'running', snapshot, error: null })
         subscribe(snapshot.captureId)
       } catch (error: unknown) {

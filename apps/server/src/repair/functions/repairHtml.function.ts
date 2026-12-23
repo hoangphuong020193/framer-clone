@@ -79,6 +79,21 @@ function stripNonFunctionalScripts($: cheerio.CheerioAPI): void {
   })
 }
 
+const BADGE_STYLE_MARKER = 'data-framer-clone-badge'
+const BADGE_HIDE_RULE = '#__framer-badge-container,.__framer-badge{display:none!important}'
+
+/**
+ * Hides Framer's "Made in Framer" badge. CSS rather than node removal: the
+ * Framer runtime owns that element and re-renders it on hydration, so deleting
+ * it from the markup would only be undone (or provoke a hydration mismatch),
+ * while a stylesheet rule keeps it hidden either way. Idempotent so the repair
+ * pass stays re-runnable.
+ */
+function hideFramerBadge($: cheerio.CheerioAPI): void {
+  if ($(`style[${BADGE_STYLE_MARKER}]`).length > 0) return
+  $('head').append(`<style ${BADGE_STYLE_MARKER}>${BADGE_HIDE_RULE}</style>`)
+}
+
 /**
  * Rewrites a captured page's raw HTML so it works when served from the
  * local archive: absolute references to resources actually captured become
@@ -88,7 +103,7 @@ function stripNonFunctionalScripts($: cheerio.CheerioAPI): void {
  * degrade gracefully, not produce broken local references.
  */
 export function repairHtml(html: string, opts: RepairHtmlOptions): string {
-  const { baseUrl, siteOrigin, isCaptured } = opts
+  const { baseUrl, siteOrigin, isCaptured, hideFramerBadge: shouldHideBadge = false } = opts
   const $ = cheerio.load(html)
 
   $('img[src]').each((_, el) => rewriteAssetAttr($, el, 'src', baseUrl, siteOrigin, isCaptured))
@@ -113,6 +128,7 @@ export function repairHtml(html: string, opts: RepairHtmlOptions): string {
 
   rewriteLinks($, baseUrl, siteOrigin, isCaptured)
   stripNonFunctionalScripts($)
+  if (shouldHideBadge) hideFramerBadge($)
 
   return $.html()
 }

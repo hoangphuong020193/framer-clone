@@ -21,10 +21,11 @@ function runningSnapshot(mode: StartCaptureJobInput['mode']): CaptureJobSnapshot
 }
 
 /** Minimal in-memory manager stub; `terminal` drives what `subscribe` replays. */
-function fakeManager(terminal?: CaptureJobSnapshot): CaptureJobManager {
+function fakeManager(terminal?: CaptureJobSnapshot, onStart?: (input: StartCaptureJobInput) => void): CaptureJobManager {
   let started: CaptureJobSnapshot | undefined
   return {
     start(input: StartCaptureJobInput): CaptureJobSnapshot {
+      onStart?.(input)
       started = runningSnapshot(input.mode)
       return started
     },
@@ -79,6 +80,24 @@ describe('capture routes', () => {
     expect(response.body.captureId).toBe(CAPTURE_ID)
     expect(response.body.mode).toBe('single-page')
     expect(response.body.status).toBe('running')
+  })
+
+  it('forwards hideFramerBadge: true to the job manager when requested', async () => {
+    const inputs: StartCaptureJobInput[] = []
+    await request(buildApp(fakeManager(undefined, (input) => inputs.push(input))))
+      .post('/api/capture')
+      .send({ url: 'https://example.com', hideFramerBadge: true })
+
+    expect(inputs[0].hideFramerBadge).toBe(true)
+  })
+
+  it('defaults hideFramerBadge to false when the request omits it', async () => {
+    const inputs: StartCaptureJobInput[] = []
+    await request(buildApp(fakeManager(undefined, (input) => inputs.push(input))))
+      .post('/api/capture')
+      .send({ url: 'https://example.com' })
+
+    expect(inputs[0].hideFramerBadge).toBe(false)
   })
 
   it('streams a terminal SSE event for a job that has already settled', async () => {

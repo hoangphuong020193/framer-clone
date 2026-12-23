@@ -63,7 +63,7 @@ export function createCaptureJobManager(deps: CaptureJobManagerDeps): CaptureJob
     try {
       const browser = await getBrowser()
       const result = await runCaptureJob(
-        { entryUrl: input.entryUrl, captureId, mode: input.mode },
+        { entryUrl: input.entryUrl, captureId, mode: input.mode, hideFramerBadge: input.hideFramerBadge },
         {
           browser,
           workspaceRoot,

@@ -73,4 +73,6 @@ export interface CrawlSiteOptions {
   wallClockTimeoutMs?: number
   onProgress?: (progress: CrawlProgress) => void
   fetchDeps?: FetchDeps
+  /** Opt-in: hide Framer's "Made in Framer" badge in the repaired pages. Defaults to off. */
+  hideFramerBadge?: boolean
 }

@@ -3,7 +3,7 @@ import type { CaptureMode } from '../../types/capture'
 
 interface CaptureFormProps {
   disabled: boolean
-  onSubmit: (url: string, mode: CaptureMode) => void
+  onSubmit: (url: string, mode: CaptureMode, hideFramerBadge: boolean) => void
 }
 
 function isValidHttpUrl(value: string): boolean {
@@ -18,6 +18,7 @@ function isValidHttpUrl(value: string): boolean {
 export function CaptureForm({ disabled, onSubmit }: CaptureFormProps) {
   const [url, setUrl] = useState('')
   const [mode, setMode] = useState<CaptureMode>('whole-site')
+  const [hideFramerBadge, setHideFramerBadge] = useState(true)
   const [authorized, setAuthorized] = useState(false)
   const [touched, setTouched] = useState(false)
 
@@ -29,7 +30,7 @@ export function CaptureForm({ disabled, onSubmit }: CaptureFormProps) {
   const handleSubmit = (event: FormEvent): void => {
     event.preventDefault()
     setTouched(true)
-    if (canSubmit) onSubmit(trimmed, mode)
+    if (canSubmit) onSubmit(trimmed, mode, hideFramerBadge)
   }
 
   return (
@@ -59,6 +60,16 @@ export function CaptureForm({ disabled, onSubmit }: CaptureFormProps) {
           <ModeOption current={mode} value="single-page" label="Single page" hint="Just this URL — faster" onSelect={setMode} />
         </div>
       </fieldset>
+
+      <label className="consent">
+        <input
+          type="checkbox"
+          checked={hideFramerBadge}
+          disabled={disabled}
+          onChange={(event) => setHideFramerBadge(event.target.checked)}
+        />
+        <span>Hide the "Made in Framer" badge in the archive.</span>
+      </label>
 
       <label className="consent">
         <input type="checkbox" checked={authorized} disabled={disabled} onChange={(event) => setAuthorized(event.target.checked)} />

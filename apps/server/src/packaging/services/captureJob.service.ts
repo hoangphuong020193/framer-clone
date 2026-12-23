@@ -15,7 +15,7 @@ import type { CaptureJobDeps, CaptureJobInput, CaptureJobResult } from '../model
  * can hand it to the client (for SSE/download/preview) before the crawl starts.
  */
 export async function runCaptureJob(input: CaptureJobInput, deps: CaptureJobDeps): Promise<CaptureJobResult> {
-  const { entryUrl, captureId, mode } = input
+  const { entryUrl, captureId, mode, hideFramerBadge } = input
   const { browser, workspaceRoot, registry, workspaceTtlMs = DEFAULT_WORKSPACE_TTL_MS, onProgress, fetchDeps } = deps
 
   const jobDir = path.join(workspaceRoot, captureId)
@@ -23,7 +23,7 @@ export async function runCaptureJob(input: CaptureJobInput, deps: CaptureJobDeps
   const metaDir = path.join(jobDir, 'meta')
 
   try {
-    const report = await crawlSite({ entryUrl, siteDir, metaDir, browser, mode, onProgress, fetchDeps })
+    const report = await crawlSite({ entryUrl, siteDir, metaDir, browser, mode, onProgress, fetchDeps, hideFramerBadge })
     const record = registry.register({ captureId, siteDir, metaDir, entryUrl, ttlMs: workspaceTtlMs })
     return { captureId, siteDir, metaDir, report, expiresAt: record.expiresAt }
   } catch (error: unknown) {

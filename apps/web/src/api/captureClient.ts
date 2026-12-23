@@ -3,6 +3,7 @@ import type { CaptureMode, CaptureSnapshot } from '../types/capture'
 interface StartCaptureRequest {
   url: string
   mode: CaptureMode
+  hideFramerBadge: boolean
 }
 
 /**

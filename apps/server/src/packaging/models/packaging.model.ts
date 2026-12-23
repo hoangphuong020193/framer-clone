@@ -38,6 +38,8 @@ export interface CaptureJobInput {
   entryUrl: string
   captureId: string
   mode: CaptureMode
+  /** Opt-in: hide Framer's "Made in Framer" badge in the archive. Defaults to off. */
+  hideFramerBadge?: boolean
 }
 
 export interface CaptureJobResult {

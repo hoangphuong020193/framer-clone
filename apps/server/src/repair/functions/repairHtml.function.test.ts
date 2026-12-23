@@ -12,6 +12,26 @@ describe('repairHtml', () => {
     expect(result).toContain('src="/framerusercontent.com/images/pic.png"')
   })
 
+  it('injects a rule hiding the "Made in Framer" badge container', () => {
+    const html = `<html><head></head><body><div id="__framer-badge-container"><a class="__framer-badge">Made in Framer</a></div></body></html>`
+    const result = repairHtml(html, { baseUrl: BASE_URL, siteOrigin: SITE_ORIGIN, isCaptured: () => false, hideFramerBadge: true })
+    expect(result).toMatch(/<style[^>]*data-framer-clone-badge[^>]*>[^<]*#__framer-badge-container[^<]*display:\s*none\s*!important/)
+  })
+
+  it('leaves the badge alone when hideFramerBadge is not requested', () => {
+    const html = `<html><head></head><body><div id="__framer-badge-container"></div></body></html>`
+    const result = repairHtml(html, { baseUrl: BASE_URL, siteOrigin: SITE_ORIGIN, isCaptured: () => false })
+    expect(result).not.toContain('data-framer-clone-badge')
+  })
+
+  it('does not inject the badge rule twice when repair runs again on its own output', () => {
+    const html = `<html><head></head><body></body></html>`
+    const options = { baseUrl: BASE_URL, siteOrigin: SITE_ORIGIN, isCaptured: () => false, hideFramerBadge: true }
+    const once = repairHtml(html, options)
+    const twice = repairHtml(once, options)
+    expect(twice.match(/data-framer-clone-badge/g)).toHaveLength(1)
+  })
+
   it('leaves an uncaptured resource untouched (graceful degradation)', () => {
     const html = `<img src="https://framerusercontent.com/images/pic.png">`
     const result = repairHtml(html, { baseUrl: BASE_URL, siteOrigin: SITE_ORIGIN, isCaptured: () => false })
